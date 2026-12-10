@@ -29,6 +29,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
@@ -55,8 +57,11 @@ jobs:
             -e HYPERFRAMES_NO_TELEMETRY=1 \
             --security-opt seccomp=unconfined \
             --shm-size=4g \
-            -e PRODUCER_VALIDATE_COMP='${{ inputs.composition }}' \
-            -e PRODUCER_VALIDATE_MIN_PSNR='${{ inputs.min_psnr }}' \
+            -e PRODUCER_VALIDATE_COMP='${INPUTS_COMPOSITION}' \
+            -e PRODUCER_VALIDATE_MIN_PSNR='${INPUTS_MIN_PSNR}' \
             --workdir /app/packages/producer \
             --entrypoint bunx \
             hyperframes-producer:test tsx scripts/validate-fast-video.ts
+        env:
+          INPUTS_COMPOSITION: ${{ inputs.composition }}
+          INPUTS_MIN_PSNR: ${{ inputs.min_psnr }}

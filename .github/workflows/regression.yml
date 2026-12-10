@@ -53,6 +53,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Check whether this commit already passed before a title or body edit
         id: edit
         uses: ./.github/actions/edit-already-passed
@@ -97,6 +98,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/preflight
 
   regression-shards:
@@ -115,6 +118,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           lfs: true
+          persist-credentials: false
 
       - name: Validate LFS files
         run: |
@@ -158,17 +162,21 @@ jobs:
 
       - name: "Run regression shard: ${{ matrix.shard }} (${{ matrix.mode }})"
         run: |
-          echo "Shard: ${{ matrix.shard }}"
-          echo "Mode:  ${{ matrix.mode }}"
-          echo "Args:  ${{ matrix.args }}"
+          echo "Shard: ${MATRIX_SHARD}"
+          echo "Mode:  ${MATRIX_MODE}"
+          echo "Args:  ${MATRIX_ARGS}"
           docker run --rm \
             -e HYPERFRAMES_NO_TELEMETRY=1 \
             --security-opt seccomp=unconfined \
             --shm-size=4g \
             -v ${{ github.workspace }}/packages/producer/tests:/app/packages/producer/tests \
             hyperframes-producer:test \
-            --mode=${{ matrix.mode }} \
-            ${{ matrix.args }}
+            --mode=${MATRIX_MODE} \
+            ${MATRIX_ARGS}
+        env:
+          MATRIX_SHARD: ${{ matrix.shard }}
+          MATRIX_MODE: ${{ matrix.mode }}
+          MATRIX_ARGS: ${{ matrix.args }}
 
       - name: Upload failure artifacts
         if: failure()

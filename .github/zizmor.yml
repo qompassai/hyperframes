@@ -1,0 +1,43 @@
+# zizmor configuration — estate CI set (2026-12-09).
+# Documented acceptances only; everything not listed here is enforced.
+rules:
+  artipacked:
+    ignore:
+      # publish.yml: the publish job pushes version tags with git;
+      # checkout credential persistence is part of that job's git
+      # setup. Accepted and recorded in the CI-set application
+      # record (2026-12-09).
+      - publish.yml
+  cache-poisoning:
+    ignore:
+      # publish.yml: setup-bun / setup-node caching in the publish
+      # workflow. Removing the cache changes publish build
+      # behaviour; the poisoning cure is a release-pipeline policy
+      # call for the Owner, reported in the CI-set application
+      # record (2026-12-09), not a silent hygiene edit.
+      - publish.yml
+  adhoc-packages:
+    ignore:
+      # ci.yml: the flagged installs are this repo's own packed CLI
+      # tarball, built earlier in the same job — not registry
+      # packages. sync-skills-to-clawhub.yml: clawhub is already
+      # version-pinned (clawhub@0.23.1); zizmor flags the global
+      # install shape itself.
+      - ci.yml
+      - sync-skills-to-clawhub.yml
+  self-repository:
+    ignore:
+      # zizmor prefers GitHub's new $/ self-repository syntax, but
+      # actionlint 1.7.12 (the pinned actionlint of record in this
+      # CI set) rejects $/ as an invalid action format. The ./ form
+      # is valid and universally supported; zizmor's finding is
+      # help-level (style), actionlint's is a hard parse error.
+      # The ./ form is retained until actionlint supports $/ —
+      # recorded in the CI-set application record (2026-12-09).
+      - catalog-previews.yml
+      - ci.yml
+      - player-perf.yml
+      - preview-regression.yml
+      - regression.yml
+      - studio-drag-frames.yml
+      - windows-render.yml
